@@ -13,12 +13,14 @@ from .const import (
     CONF_ACCESS_TOKEN,
     CONF_DEVICE_NAME,
     CONF_EMAIL,
+    CONF_MODEL,
     CONF_PASSWORD,
     CONF_PRODUCT_KEY,
     CONF_REFRESH_TOKEN,
     CONF_REGION,
     CONF_USER_UUID,
     DOMAIN,
+    NARWAL_MODELS,
     REGION_OPTIONS,
 )
 from .narwal_client import NarwalAuthError, NarwalCloud, NarwalCloudError
@@ -101,32 +103,38 @@ class NarwalConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            product_key = user_input[CONF_PRODUCT_KEY]
+            model = user_input[CONF_MODEL]
+            product_key = NARWAL_MODELS.get(model) or user_input.get(CONF_PRODUCT_KEY, "").strip()
             device_name = user_input[CONF_DEVICE_NAME]
 
-            await self.async_set_unique_id(f"{product_key}_{device_name}")
-            self._abort_if_unique_id_configured()
+            if not product_key:
+                errors[CONF_PRODUCT_KEY] = "product_key_required"
+            else:
+                await self.async_set_unique_id(f"{product_key}_{device_name}")
+                self._abort_if_unique_id_configured()
 
-            session = self._cloud.session  # type: ignore[union-attr]
-            return self.async_create_entry(
-                title=f"Narwal {self._find_device_friendly_name(device_name)}",
-                data={
-                    CONF_EMAIL: self._email,
-                    CONF_PASSWORD: self._password,
-                    CONF_REGION: self._region,
-                    CONF_PRODUCT_KEY: product_key,
-                    CONF_DEVICE_NAME: device_name,
-                    CONF_USER_UUID: session.user_uuid,
-                    CONF_ACCESS_TOKEN: session.access_token,
-                    CONF_REFRESH_TOKEN: session.refresh_token,
-                },
-            )
+                session = self._cloud.session  # type: ignore[union-attr]
+                return self.async_create_entry(
+                    title=f"Narwal {self._find_device_friendly_name(device_name)}",
+                    data={
+                        CONF_EMAIL: self._email,
+                        CONF_PASSWORD: self._password,
+                        CONF_REGION: self._region,
+                        CONF_MODEL: model,
+                        CONF_PRODUCT_KEY: product_key,
+                        CONF_DEVICE_NAME: device_name,
+                        CONF_USER_UUID: session.user_uuid,
+                        CONF_ACCESS_TOKEN: session.access_token,
+                        CONF_REFRESH_TOKEN: session.refresh_token,
+                    },
+                )
 
         schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_PRODUCT_KEY, default="EHf6cRNRGT"
-                ): str,
+                vol.Required(CONF_MODEL, default="Narwal Freo Z Ultra"): vol.In(
+                    list(NARWAL_MODELS.keys())
+                ),
+                vol.Optional(CONF_PRODUCT_KEY, default=""): str,
                 vol.Required(CONF_DEVICE_NAME): str,
             }
         )

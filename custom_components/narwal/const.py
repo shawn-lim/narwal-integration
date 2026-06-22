@@ -10,8 +10,20 @@ PLATFORMS = [Platform.VACUUM, Platform.SENSOR, Platform.BUTTON, Platform.CAMERA,
 CONF_EMAIL = "email"
 CONF_PASSWORD = "password"
 CONF_REGION = "region"
+CONF_MODEL = "model"
 CONF_PRODUCT_KEY = "product_key"
 CONF_DEVICE_NAME = "device_name"
+
+# Model → product key mapping. "Other / Custom" sentinel means user supplies the key manually.
+NARWAL_MODELS: dict[str, str | None] = {
+    "Narwal Flow": "QoEsI5qYXO",
+    "Narwal Flow 2": "QxMSPG6VSO",
+    "Narwal Freo Z Ultra": "BYWBPqSxeC",
+    "Narwal Freo Z10 Ultra": "DrzDKQ0MU8",
+    "Narwal Freo X Ultra": "LnugwMG9ss",
+    "Narwal Freo X10 Pro": "CNbforyZWI",
+    "Other / Custom": None,
+}
 CONF_USER_UUID = "user_uuid"
 CONF_ACCESS_TOKEN = "access_token"
 CONF_REFRESH_TOKEN = "refresh_token"
